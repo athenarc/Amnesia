@@ -1,0 +1,5 @@
+# Regression inputs and golden transcripts must stay byte-for-byte identical on every OS.
+src/test/resources/regression/** -text
+# Binary libraries
+*.jar binary
+data/demographics/*.ser binary

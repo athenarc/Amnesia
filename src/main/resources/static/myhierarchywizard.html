@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amnesia | Autogenerate Wizard</title>
+    <link href="css/bootstrap-5.3.9.min.css" rel="stylesheet">
+    <link href="font-awesome/css/font-awesome.css" rel="stylesheet">
+    <link href="css/amnesia.css" rel="stylesheet">
+    <link rel="shortcut icon" href="img/smallLogo.png">
+
+    <script src="js/amnesia.js"></script>
+</head>
+<body>
+    <div id="wrapper">
+    <nav class="navbar-static-side"><script src="js/menu.js" data-page="hierarchy_step"></script></nav>
+        <div id="page-wrapper" class="gray-bg">
+            <div class="row wrapper border-bottom white-bg page-heading">
+                <div class="col-xl-12">
+                    <h2><span class="text-navy">Hierarchy Autogenerate Wizard</span></h2><div id="version_noti"></div>
+                </div>
+            </div>
+        <div id="spinner" style="display:none" class ="dim">
+            <div   class="sk-spinner sk-spinner-cube-grid">
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+            </div>
+        </div>
+        <div class="wrapper wrapper-content animated fadeInRight">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="ibox">
+                        <div class="ibox-title">
+                            <h5>Autogenerate hierarchy</h5>
+                        </div>
+                        <div class="ibox-content">
+                            <form id="formhier" action="#" class="wizard-big">
+                                <h1>Select attribute and hierarchy type</h1>
+                                <fieldset>
+                                    <h2>Select a quasi-identifier and the type of its hierarchy.</h2>
+                                    <div class="row">
+                                        <div class="col-xl-8">
+                                             <div class="form-group"><label class="col-md-2 control-label">Attribute</label>
+                                                <div class="col-md-10"><select id="onattribute" class="form-control m-b" name="onattribute">
+                                                </select>
+                                                </div>
+                                            </div>
+                                            <div class="form-group"><label class="col-md-2 control-label">Hierarchy type</label>
+                                                <div class="col-md-10"><select id ="typehier" class="form-control m-b" name="typehier" id="typehier">
+                                                </select>
+                                                </div>
+                                            </div>
+                                            <div class="form-group"><label class="col-md-2 control-label">Attribute type</label>
+                                                <div class="col-md-10"><select id="vartype" class="form-control m-b" name="vartype">
+                                                </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                <h1>Configuration</h1>
+                                 <fieldset>
+                                    <h2>Hierarchy Information</h2>
+                                    <div class="row">
+                                    <div class="form-group">
+                                    <div class="col-md-10">
+                                           <div class="form-group" id ="stepsorting" >
+                                            </div>
+                                           <div class="form-group "><label class="col-md-2 control-label">Name</label>
+                                                <div class="col-md-10 "><input id="hiername" name="savehiername" type="text" class="form-control required m-b" name="savehiername">
+                                                </div>
+                                            </div>
+                                            <div class="form-group" id ="lengthmask" >
+                                           </div>
+                                            <div id ="startendlimits" title="Get the minimum and maximum values from the active domain of the attribute">
+                                            </div>
+                                            <div class="form-group" id ="years" >
+                                            </div>
+                                            <div class="form-group" id ="months" >
+                                            </div>
+                                            <div class="form-group" id ="days" >
+                                            </div>
+                                            <div class="form-group" id ="fanout" >
+                                            </div>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                            </form>
+                        </div>
+                    </div>
+                    </div>
+                    <div class="footer">
+                        <div id="copyrights">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+    <script src="js/bootstrap-5.3.9.min.js"></script>
+
+    <script src="js/amnesia-ui.js"></script>
+
+        <script src="js/wizard.js"></script>
+
+    <script src="js/mine/uploadfile.js"></script>
+
+    <script>
+        loadhtml();
+        getHighlightSteps();
+        deleteSuppress();
+
+        const byId = (id) => document.getElementById(id);
+        const input = (id, value, title) => make("input", { id, name: id, type: "text", className: "form-control m-b", value, title: title || "" });
+        /** The field that a kind of hierarchy has, in its place. */
+        const put = (place, label, field) => {
+            byId(place).replaceChildren(make("label", { className: "col-md-2 control-label" }, label), make("div", { className: "col-md-10" }, field));
+            return field;
+        };
+
+        const VARTYPES = { string: ["String", "string"], set: ["String", "string"], int: ["Integer", "int"], double: ["Decimal", "double"], date: ["Date", "date"] };
+        const DISTINCT = ["Distinct", "distinct"], RANGE = ["Range", "range"];
+        const GROUPS = ["Group Based", "distinct"], MASK = ["Masking Based", "mask"];
+        const KINDS = { string: [GROUPS, MASK], set: [GROUPS, MASK], int: [DISTINCT, RANGE], double: [DISTINCT, RANGE], date: [RANGE] };
+        const options = (pairs) => pairs.map(([text, value]) => new Option(text, value));
+
+        function showTypes(type, kinds) {
+            byId("vartype").replaceChildren(...options([VARTYPES[type]]));
+            byId("typehier").replaceChildren(...options(kinds));
+        }
+
+        /** Proposes a value for a field: not if the user has changed it. If it is selected to be changed, it stays so. */
+        function propose(field, value) {
+            if (field.value === field.dataset.initial) {
+                field.value = value;
+                if (document.activeElement === field) {
+                    field.select();
+                }
+            }
+        }
+
+        let proposed = Promise.resolve(); // when the fields have what is proposed for them
+
+        /** The fields of the chosen kind, and none of another one. */
+        function showFields() {
+            proposed = Promise.resolve();
+            const typehier = byId("typehier").value;
+            const vartype = byId("vartype").value;
+            ["stepsorting", "lengthmask", "startendlimits", "years", "months", "days", "fanout"].forEach((place) => byId(place).replaceChildren());
+
+            if (typehier === "mask") {
+                put("lengthmask", "Length", input("sizelength", "5"));
+                return;
+            }
+            if (typehier === "distinct") {
+                const sortings = vartype === "string" ? ["alphabetical", "random"] : ["numeric", "alphabetical", "random"];
+                put("stepsorting", "Sorting", make("select", { id: "sorting", name: "sorting", className: "form-control m-b" },
+                    ...sortings.map((sorting) => new Option(sorting, sorting))));
+                put("fanout", "Fanout", input("numfanout", "10"));
+                return;
+            }
+            let step = null;
+            if (vartype === "date") {
+                put("months", "Step in months", input("nummonths", "2", "At most 6"));
+                put("days", "Step in days", input("numdays", "7", "At most 15"));
+                put("years", "Step in years", input("numyears", "1", "At least 1"));
+                put("fanout", "Fanout of the year levels", input("numfanout", "0", "Must be greater than 1"));
+            }
+            else {
+                step = put("stepsorting", "Step ", input("step", "1000"));
+                put("fanout", "Fanout", input("numfanout", "10"));
+            }
+            const limits = input("limits", "");
+            [limits, step].forEach((field) => { if (field) { field.dataset.initial = field.value; } });
+            byId("startendlimits").replaceChildren(make("div", { className: "form-group" },
+                make("label", { className: "col-md-2 control-label" }, "Domain (from-to)"), make("div", { className: "col-md-10" }, limits)));
+            proposed = call("getpairranges", { columnAttr: byId("onattribute").value, vartype }).then(({ min, max }) => {
+                propose(limits, min + "-" + max);
+                if (step && Number.isInteger(min) && Number.isInteger(max)) {
+                    propose(step, Math.floor(max / 10.0));
+                }
+                else if (step) {
+                    propose(step, (max - min < 1 ? (max - min) / 2 : max / 10.0).toFixed(5));
+                }
+            }, problem("The smallest and largest values of the column could not be read."));
+        }
+
+        /** Why the fields of a hierarchy of dates cannot be used, or else null. */
+        function datesProblem({ days, months, years, fanout }) {
+            if (days < 0 || months < 0 || years < 0 || fanout < 0) {
+                return "No step can be negative.";
+            }
+            if (fanout == 1) {
+                return "The fanout must be greater than 1.";
+            }
+            if (years == 0) {
+                return "The step in years must be at least 1.";
+            }
+            if (months == 0) {
+                return days != 0 ? "If the step in months is 0, the step in days must be 0 too." : null;
+            }
+            return days > 15 || months > 6 ? "The step in days can be at most 15, and in months at most 6." : null;
+        }
+
+        function generate() {
+            // A field that the kind does not have is sent as 0.
+            const value = (id) => byId(id)?.value ?? 0;
+            const values = { typehier: value("typehier"), vartype: value("vartype"), step: value("step"), sorting: value("sorting"), hiername: value("hiername"),
+                fanout: value("numfanout"), limits: value("limits"), months: value("nummonths"), days: value("numdays"), years: value("numyears"), length: value("sizelength") };
+            if (values.typehier === "range" && values.vartype === "date") {
+                const why = datesProblem(values);
+                if (why) {
+                    alert(why);
+                    return;
+                }
+            }
+            else if (values.typehier === "range") {
+                const [min, max] = values.limits.split("-");
+                if (parseInt(min) + parseInt(values.step) > parseInt(max)) {
+                    alert("The step is too large for this column. Choose a smaller step.");
+                    location.reload();
+                    return;
+                }
+            }
+            autogenerate(values.typehier, values.vartype, value("onattribute"), values.step, values.sorting, values.hiername, values.fanout,
+                values.limits, values.months, values.days, values.years, values.length);
+        }
+
+        wizard("#formhier", {
+            entered(step) {
+                if (step === 1) {
+                    showFields();
+                }
+            },
+            canceled() {
+                window.location = "myhier.html";
+            },
+            finished() {
+                proposed.then(generate);
+            }
+        });
+
+        call("getattrtypes").then((dataset) => {
+            if (!dataset) {
+                alert("Load a dataset first.");
+                window.location = "index.html";
+                return;
+            }
+            const list = byId("onattribute");
+            if (!list) { // demographic hierarchies are loaded: there is no wizard
+                return;
+            }
+            const types = dataset.colNamesType;
+            list.replaceChildren(...dataset.columnNames.map((name, i) => new Option(name, i)));
+            showTypes(types[0], KINDS[types[0]]);
+            list.onchange = () => {
+                const type = types[list.value];
+                showTypes(type, type === "set" ? [DISTINCT] : KINDS[type]);
+            };
+        }, problem("The columns of the dataset could not be read."));
+    </script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amnesia | Home</title>
+    <link href="css/bootstrap-5.3.9.min.css" rel="stylesheet">
+    <link href="font-awesome/css/font-awesome.css" rel="stylesheet">
+    <link href="css/amnesia.css" rel="stylesheet">
+    <link rel="shortcut icon" href="img/smallLogo.png">
+
+    <script src="js/amnesia.js"></script>
+</head>
+<body>
+    <div id="wrapper">
+    <nav class="navbar-static-side"><script src="js/menu.js" data-page="home"></script></nav>
+        <div id="page-wrapper" class="gray-bg ">
+            <div class="wrapper wrapper-content">
+                <div class="row" >
+                    <div class="col-12 p-0" >
+                        <div class="ibox float-e-margins">
+                            <div class="ibox-title">
+                                <h2 > <span class="text-navy">Amnesia Dashboard </span> </h2><div id="version_noti"></div>
+                            </div>
+                            <div class="ibox-content" >
+                                <div id ="messagedashboard">
+                                </div>
+                                <div id="spinner" style="display:none" class ="dim">
+                                    <div   class="sk-spinner sk-spinner-cube-grid">
+                                        <div class="sk-cube"></div>
+                                        <div class="sk-cube"></div>
+                                        <div class="sk-cube"></div>
+                                        <div class="sk-cube"></div>
+                                        <div class="sk-cube"></div>
+                                        <div class="sk-cube"></div>
+                                        <div class="sk-cube"></div>
+                                        <div class="sk-cube"></div>
+                                        <div class="sk-cube"></div>
+                                    </div>
+                                </div>
+                                <div id="drop-area">
+                                    <input type="file" id="dropfile" hidden>
+                                    <button type="button" class="btn btn-primary float-end">Upload</button>
+                                    <p class="drop-message">Drop a file here</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal inmodal fade" id="destpopup" tabindex="-1" role="dialog"  aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <h4 class="modal-title">Where is the dataset?</h4>
+                            </div>
+                            <div class="modal-body" >
+                                <div class="modal-container">
+                                    <div class="row"><div class="col-xl-12"><button type="button" class="btn btn-w-m btn-primary" style="width:100%;" onclick="document.getElementById('datafile').click();"> Load from Local Disk</button></div></div>
+                                    <div class="row"><div class="col-xl-12"><a href="myzenodoloadwizard.html" type="button" class="btn btn-w-m btn-primary" style="width:100%; margin-top:3%;">Load from Zenodo</a></div></div>
+                                    <div class="row"><div class="col-xl-12"><a href="mydataverseloadwizard.html" type="button" class="btn btn-w-m btn-primary" style="width:100%; margin-top:3%;">Load from Dataverse Server</a></div></div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-w-m btn-white" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer">
+                <div id="copyrights">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/bootstrap-5.3.9.min.js"></script>
+
+    <script src="js/amnesia-ui.js"></script>
+
+    <script src="js/mine/uploadfile.js"></script>
+
+    <script>
+        loadhtml();
+        getHighlightSteps();
+        datahierexists();
+        dropArea();
+    </script>
+</body>
+</html>

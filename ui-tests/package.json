@@ -1,0 +1,12 @@
+{
+  "name": "amnesia-ui-tests",
+  "private": true,
+  "description": "Browser tests for Amnesia's web pages (run against the back end jar)",
+  "scripts": {
+    "test": "playwright test",
+    "screenshots": "playwright test --grep @screenshots"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

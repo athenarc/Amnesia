@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amnesia | Wizards</title>
+    <link href="css/bootstrap-5.3.9.min.css" rel="stylesheet">
+    <link href="font-awesome/css/font-awesome.css" rel="stylesheet">
+    <link href="css/amnesia.css" rel="stylesheet">
+    <link rel="shortcut icon" href="img/smallLogo.png">
+    <style>
+
+         table tbody tr:hover {
+            background-color:#1AB394 !important;
+            cursor: pointer;
+            color: white;
+        }
+    </style>
+
+    <script src="js/amnesia.js"></script>
+</head>
+<body>
+    <div id="wrapper">
+    <nav class="navbar-static-side"><script src="js/menu.js" data-page="source"></script></nav>
+    <div id="page-wrapper" class="gray-bg">
+            <div class="row wrapper border-bottom white-bg page-heading">
+                <div class="col-xl-12">
+                    <h2><span class="text-navy">Dataverse Wizard</span></h2><div id="version_noti"></div>
+                </div>
+            </div>
+        <div class="wrapper wrapper-content animated fadeInRight">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="ibox">
+                        <div class="ibox-title">
+                            <h5>Load a File from Dataverse</h5>
+                        </div>
+                        <div class="ibox-content">
+                            <div id="spinner" style="display:none" class ="dim">
+                                <div class="sk-spinner sk-spinner-cube-grid">
+                                    <div class="sk-cube"></div>
+                                    <div class="sk-cube"></div>
+                                    <div class="sk-cube"></div>
+                                    <div class="sk-cube"></div>
+                                    <div class="sk-cube"></div>
+                                    <div class="sk-cube"></div>
+                                    <div class="sk-cube"></div>
+                                    <div class="sk-cube"></div>
+                                    <div class="sk-cube"></div>
+                                </div>
+                            </div>
+                            <form id="form" action="#" class="wizard-big">
+                                <h1>User Information</h1>
+                               <fieldset>
+                                    <div class="row">
+                                        <div class="col-xl-8">
+                                            <div class="form-group">
+                                                <label>Dataverse server URL</label>
+                                                <input id="datavese_url" name="datavese_url" type="text" class="form-control required">
+                                                <label style="margin-top: 2%;">User Token</label>
+                                                <input id="usertoken" name="usertoken" type="text" class="form-control required">
+                                                <label style="margin-top: 2%;">Dataset Persistent ID</label>
+                                                <input id="persistent_id" name="persistent_id" type="text" class="form-control required">
+                                            </div>
+                                        </div>
+                                        <div class="col-xl-4">
+                                            <div class="text-center">
+                                                <div style="margin-top: 20px">
+                                                    <i class="fa fa-sign-in" style="font-size: 180px;color: #e5e5e5 "></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                <h1>Dataverse Files</h1>
+                                <fieldset>
+                                    <h2>Dataverse Files</h2>
+                                    <h4>Click a file to load it.</h4>
+                                    <div class="ibox-content" >
+                                        <table class="table" id="dataversefiles">
+                                            <thead>
+                                                <tr>
+                                                    <th>File Name</th>
+                                                    <th>Description</th>
+                                                    <th>Categories</th>
+                                                    <th>Type</th>
+                                                    <th>Created</th>
+                                                    <th>File Size</th>
+                                                </tr>
+                                            </thead>
+                                        </table>
+                                    </div>
+                                </fieldset>
+                            </form>
+                        </div>
+                    </div>
+                    </div>
+                     <div class="footer">
+                        <div id="copyrights">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+    <script src="js/bootstrap-5.3.9.min.js"></script>
+
+    <script src="js/amnesia-ui.js"></script>
+
+        <script src="js/wizard.js"></script>
+
+    <script src="js/mine/uploadfile.js"></script>
+
+
+    <script>
+        loadhtml();
+        getHighlightSteps();
+        deleteSuppress();
+        // A file is chosen with a click in the table: there is no Finish.
+        wizard("#form", {
+            entered(step) {
+                if (step === 1) {
+                    getDataversefiles(usertoken.value, datavese_url.value, persistent_id.value);
+                }
+            },
+            canceled() {
+                window.location = "mydataset.html";
+            }
+        });
+    </script>
+</body>
+</html>

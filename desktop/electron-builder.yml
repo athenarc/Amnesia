@@ -1,0 +1,87 @@
+# Installers for the Amnesia desktop application.
+# Run "npm run dist:win" on Windows, "npm run dist:linux" on Linux (see README.md).
+appId: gr.athenarc.imsi.amnesia
+productName: Amnesia
+copyright: Copyright © IMSI, Athena Research Center
+
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - src/**
+  - package.json
+  - build/icon.png
+
+# Bundled next to the app (prepared by scripts/prepare-resources.mjs).
+extraResources:
+  - from: staging/backend
+    to: backend
+  - from: staging/jre
+    to: jre
+  - from: staging/data
+    to: data
+
+asar: true
+publish: null          # no automatic updates: the application never contacts an update server
+
+# Electron hardening switches baked into the executable.
+electronFuses:
+  runAsNode: false                               # the executable cannot be used as a plain Node.js
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false    # NODE_OPTIONS ignored
+  enableNodeCliInspectArguments: false           # --inspect ignored
+  enableEmbeddedAsarIntegrityValidation: true    # refuses a modified app.asar
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+
+win:
+  # Not "Amnesia.exe": that is the program of the game "Amnesia: The Dark Descent", so Windows recorded Amnesia as a
+  # game and tried to open the Xbox Game Bar at every start, and Discord announced it as that game. The user still sees
+  # "Amnesia" everywhere (window, shortcuts, Apps & features). Linux keeps its own name (amnesia-desktop).
+  executableName: AmnesiaAnonymizer
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: msi
+      arch: [x64]
+
+# The normal installer: double-click, installs for the current user without administrator
+# rights, creates desktop and Start-menu shortcuts and starts Amnesia.
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Amnesia
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  artifactName: Amnesia-Setup-${version}.${ext}
+  # Starts the program itself after installing, and removes the copy of the installer and leftover working copies.
+  include: build/installer.nsh
+
+# For IT departments: per-machine MSI for managed deployment.
+msi:
+  oneClick: true
+  perMachine: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Amnesia
+  runAfterFinish: false
+  artifactName: Amnesia-${version}.${ext}
+
+linux:
+  icon: build/icon.png
+  category: Science
+  synopsis: Data anonymization tool
+  description: Amnesia anonymizes personal data (k-anonymity, km-anonymity and more) on your own computer, without internet access.
+  maintainer: Amnesia developers <amnesia@athenarc.gr>
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+    - target: rpm
+      arch: [x64]
+  artifactName: Amnesia-${version}-${arch}.${ext}

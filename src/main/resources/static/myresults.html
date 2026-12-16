@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amnesia | Results</title>
+    <link href="css/bootstrap-5.3.9.min.css" rel="stylesheet">
+    <link href="font-awesome/css/font-awesome.css" rel="stylesheet">
+    <link href="css/amnesia.css" rel="stylesheet">
+    <link rel="shortcut icon" href="img/smallLogo.png">
+
+    <script src="js/bootstrap-5.3.9.min.js"></script>
+
+    <script src="js/amnesia.js"></script>
+</head>
+<body class="">
+    <div id="wrapper">
+    <nav class="navbar-static-side"><script src="js/menu.js" data-page="results"></script></nav>
+        <div id="page-wrapper" class="gray-bg">
+             <div id="spinner" style="display:none" class ="dim">
+            <div   class="sk-spinner sk-spinner-cube-grid">
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+            </div>
+        </div>
+            <div class="row wrapper border-bottom white-bg page-heading">
+                <div class="col-md-12">
+                    <h2><span class="text-navy">Amnesia Anonymization Tool</span></h2><div id="version_noti"></div>
+                    <h4 id="resultsHelp">The sensitive dataset and the anonymized one, with the same records on each page. Nothing is loaded here: the anonymized dataset is the solution that was chosen in the Solution Graph (double-click a node, or Apply in its statistics), or the result of an algorithm that gives a single one. Records in red are suppressed: they are not saved.</h4>
+                </div>
+                 <div class="nav navbar-top-links navbar-right btn-top" id="saveButtons">
+                    <label class="checkbox-inline" id="spreadsheetOption" style="margin-right: 12px;" title="A value that a spreadsheet would run as a formula (it starts with =, +, - or @) is saved as text, with an apostrophe before it. Numbers do not change."><input type="checkbox" id="spreadsheet"> For a spreadsheet</label>
+                    <button type="button" class="btn btn-w-m btn-primary" onclick="saveAnonymizeDataset();">Save to Local Disk <i class="fa fa-save"></i> </button>
+                    <button type="button" class="btn btn-w-m btn-primary" onclick="saveToZenodo('myresults.html')">Save to Zenodo <i class="fa fa-save"></i> </button>
+                    <button type="button" class="btn btn-w-m btn-primary" onclick="saveToDataverse('myresults.html')">Save to Dataverse <i class="fa fa-save"></i> </button>
+                    <button type="button" id ="rulesButton" class="btn btn-w-m btn-primary" onclick="saveAnonumizationRules();">Save Rules <i class="fa fa-save"></i> </button>
+                </div>
+            </div>
+            <div class="wrapper wrapper-content">
+                <div class="row" id="bothData">
+                    <div class="col-xl-6">
+                        <div class="ibox float-e-margins">
+                            <div class="ibox-title">
+                                <h5>Sensitive dataset</h5>
+                                <div class="ibox-tools">
+                                </div>
+                            </div>
+                            <div class="ibox-content">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered table-hover dataset" id="dataset1">
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-6">
+                        <div class="ibox float-e-margins">
+                            <div class="ibox-title">
+                                <h5>Anonymized dataset</h5>
+                                <div class="ibox-tools">
+                                </div>
+                            </div>
+                            <div class="ibox-content">
+                                <p id="nothingAnonymized" class="alert alert-warning" role="status" hidden>There is no anonymized dataset yet. Choose a solution in the Solution Graph.</p>
+                                <div class="table-responsive">
+                                    <div id="anonymizedSource" class="beside-dt-length"></div>
+                                    <table class="table table-striped table-bordered table-hover dataset" id="anondataset2">
+                                    </table>
+                                </div>
+                            </div>
+                            <div class=" navbar-right btn-bottom">
+                                <button type="button" class="btn btn-w-m btn-primary" hidden id="infoloss" onclick="getInfoLoss();">Information Loss</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="footer">
+                        <div id="copyrights">
+                        </div>
+                    </div>
+                </div>
+        </div>
+        <div class="modal inmodal fade" id="infoMetrics" tabindex="-1" role="dialog"  aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <h4 class="modal-title">Information Loss Metrics</h4>
+                    </div>
+                    <div class="modal-body">
+                       <ul class="nav nav-pills nav-justified">
+                        <li class="nav-item"><a class="nav-link active" data-bs-toggle="pill" href="#ncp">NCP</a></li>
+                        <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#total">Total</a></li>
+                      </ul>
+                        <div class="tab-content" style="text-align: center; margin-top: 4%;">
+                            <div id="ncp" class="tab-pane fade show active">
+                                <h3 style="margin-top:2%;">NCP (Normalized Certainty Penalty)</h3>
+                                <p>NCP shows how much a generalized value <i>v</i> hides. For a hierarchy of values: the leaves under <i>v</i>, divided by all the leaves. For a range: the width of <i>v</i>, divided by the width of the whole domain. 0: the value is unchanged; 1: it is fully hidden. The figure is the average of all values.</p>
+                                <div id="loader">
+                                    <canvas id="circularLoader" width="200" height="200"></canvas>
+                                </div>
+                            </div>
+                            <div id="total" class="tab-pane fade">
+                                <h3 style="margin-top:2%;">Total-IL</h3>
+                                <p><i>Total</i> uses the level of each generalized value: its height in the hierarchy, divided by the height of the hierarchy minus 1.</p>
+                                <div id="loader-total">
+                                    <canvas id="circularLoaderTotal" width="200" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-white" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+    <script src="js/amnesia-ui.js"></script>
+
+    <script src="js/plugins/dataTables/dataTables-3.1.6.min.js"></script>
+
+    <script src="js/mine/uploadfile.js"></script>
+
+    <script>
+        loadhtml();
+        getHighlightSteps();
+        checkSuppression();
+        getAnonAndSourceDataset();
+    </script>
+</body>
+</html>

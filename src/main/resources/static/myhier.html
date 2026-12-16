@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amnesia | Hierarchy</title>
+    <link href="css/bootstrap-5.3.9.min.css" rel="stylesheet">
+    <link href="font-awesome/css/font-awesome.css" rel="stylesheet">
+    <link href="css/amnesia.css" rel="stylesheet">
+    <script src="js/plugins/vis/vis-network.min.js"></script>
+    <link href="css/plugins/vis/vis-network.min.css" rel="stylesheet" type="text/css" />
+    <link rel="shortcut icon" href="img/smallLogo.png">
+    <style type="text/css">
+
+        #hiergraph {
+            width: 100%;
+            height: 500px;
+            border: 1px solid lightgray;
+        }
+
+        p {
+            max-width:600px;
+        }
+
+        table.legend_table {
+            font-size: 11px;
+            border-width:1px;
+            border-color:#d3d3d3;
+            border-style:solid;
+        }
+
+        table.legend_table,td {
+            border-width:1px;
+            border-color:#d3d3d3;
+            border-style:solid;
+            padding: 2px;
+        }
+
+        div.table_content {
+            width:80px;
+            text-align:center;
+        }
+
+        div.table_description {
+            width:100px;
+        }
+
+        #operation {
+            font-size:28px;
+        }
+
+        #network-popUp {
+            display:none;
+            position:absolute;
+            top:350px;
+            left:170px;
+            z-index:299;
+            width:250px;
+            height:120px;
+            background-color: #f9f9f9;
+            border-style:solid;
+            border-width:3px;
+            border-color: #5394ed;
+            padding:10px;
+            text-align: center;
+        }
+  </style>
+
+    <script src="js/amnesia.js"></script>
+</head>
+<body class="">
+    <div id="wrapper">
+    <nav class="navbar-static-side"><script src="js/menu.js" data-page="hierarchy_step"></script></nav>
+        <div id="page-wrapper" class="gray-bg">
+            <div class="row wrapper border-bottom white-bg page-heading">
+                <div class="col-xl-12">
+                    <h2><span class="text-navy">Hierarchy</span></h2><div id="version_noti"></div>
+                    <h4>Load or create a generalization hierarchy. It defines how values are replaced by more general ones, and it does not depend on a dataset.</h4>
+                    <p id="hierarchykind" class="text-muted"></p>
+                </div>
+                 <div class="nav navbar-top-links navbar-right btn-top">
+                    <button type="button" class="btn btn-w-m btn-primary" id="autogenerateBtn" onclick="location.href = 'myhierarchywizard.html'">Autogenerate Hierarchy </button>
+                    <button type="button" class="btn btn-w-m btn-primary" id="remove" onclick="removeHierarchy()" style="display: none;">Remove Hierarchy <i class="fa fa-remove"></i> </button>
+                    <button type="button" class="btn btn-w-m btn-primary" id="loadhierBtn" value="Load" onclick="document.getElementById('hierarchy').click();"> Load New Hierarchy <i class="fa fa-upload"></i></button>
+                    <button type="button" class="btn btn-w-m btn-primary" value="Load" id="demographicBtn" onclick="getCountries();"> Generate Hierarchy from Demographic Data </button>
+                    <button type="button" class="btn btn-w-m btn-primary" id="saveHier" onclick="saveHierarchy()">Save Hierarchy <i class="fa fa-save"></i> </button>
+                </div>
+            </div>
+            <div class="wrapper wrapper-content">
+                <div class="row" >
+                    <div class="col-xl-12">
+                        <div class="ibox float-e-margins">
+                            <div class="ibox-title">
+                                <h5>Hierarchy editor</h5>
+                            </div>
+                            <div class="ibox-content" >
+                                <form class="form-horizontal m-t-md" >
+                                    <div class="form-group">
+                                        <label class="col-md-2 col-md-2 control-label">Hierarchy name:</label>
+                                          <div class="col-md-10"  >
+                                          <select class="form-control" id="hierarchylist" >
+                                            </select>
+                                        </div>
+                                    </div>
+                                </form>
+                                <div id="network-popUp">
+                                    <span id="operation">node</span> <br>
+                                    <table style="margin:auto;">
+                                        <tr>
+                                            <td>label</td>
+                                            <td><input id="node-label" value="new value" /></td>
+                                        </tr></table>
+                                    <input type="button" value="save" id="saveButton" />
+                                    <input type="button" value="cancel" id="cancelButton" />
+                                  </div>
+                                  <br />
+                                <div id="hiergraph"></div>
+                            </div>
+                             <div class="nav navbar-top-links navbar-right btn-bottom">
+                                <button type="button" id="gotoalgo" class="btn btn-w-m btn-primary" onclick="location.href = 'myalgorithms.html'" title="Autogenerate or load at least one hierarchy first." >Proceed to Algorithms <i class="fa fa-arrow-circle-o-right"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal inmodal fade" id="demogrpopup" tabindex="-1" role="dialog"  aria-hidden="true">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    <h4 class="modal-title">Choose a Demographic Attribute</h4>
+                                </div>
+                                <div class="modal-body" >
+                                    <div class="row mycenter">
+                                        <div class="col-xl-2">
+                                            <label>Attribute: </label>
+                                        </div>
+                                        <div class="col-xl-10">
+                                            <select class="form-control" onchange="changeForm(this);" id="hierType">
+                                                <option value="age">Age distribution</option>
+                                                <option value="postcode">Zip code distribution</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div id="age">
+                                        <div class="row mycenter" style="margin-top: 2%;" id="age">
+                                            <div class="col-xl-2">
+                                                <label>Data type: </label>
+                                            </div>
+                                            <div class="col-xl-10">
+                                                <select class="form-control" id="age-type">
+                                                    <option value="int">Integer</option>
+                                                    <option value="double">Decimal</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="row mycenter" style="margin-top: 2%;" id="demographic-age">
+                                        </div>
+                                    </div>
+                                    <div id="zipcode">
+                                        <div class="row mycenter" style="margin-top: 2%;">
+                                            <div class="col-xl-2">
+                                                <label>Data type: </label>
+                                            </div>
+                                            <div class="col-xl-10">
+                                                <select class="form-control">
+                                                    <option value="string">String</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="row mycenter" style="margin-top: 2%;" id="demographic-zip">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer" id="modal-buttons">
+                                    <button type="button" class="btn btn-white" data-bs-dismiss="modal">Close</button>
+                                    <button type="button" class="btn btn-w-m btn-primary" data-bs-dismiss="modal" onclick="generateDemHier();">Save <i class="fa fa-server"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="footer">
+                        <div id="copyrights">
+                        </div>
+                    </div>
+                </div>
+                </div>
+        </div>
+        </div>
+
+    <script src="js/bootstrap-5.3.9.min.js"></script>
+
+    <script src="js/amnesia-ui.js"></script>
+
+    <script src="js/mine/uploadfile.js"></script>
+
+    <script>
+        function changeForm(sel) {
+            show("age", sel.value === "age");
+            show("zipcode", sel.value !== "age");
+        }
+
+        loadhtml();
+        getHighlightSteps();
+        show("zipcode", false);
+        getDataType();
+        getHierarchies();
+        deleteSuppress();
+    </script>
+</body>
+</html>

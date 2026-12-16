@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amnesia | Algorithms</title>
+    <link href="css/bootstrap-5.3.9.min.css" rel="stylesheet">
+    <link href="font-awesome/css/font-awesome.css" rel="stylesheet">
+    <link href="css/amnesia.css" rel="stylesheet">
+    <script src="js/plugins/vis/vis-network.min.js"></script>
+    <link rel="shortcut icon" href="img/smallLogo.png">
+    <style type="text/css">
+        #hiergraph {
+          width: 100%;
+          height: 420px;
+          border: 1px solid lightgray;
+        }
+
+        p {
+          max-width:600px;
+        }
+
+}
+  </style>
+
+    <script src="js/amnesia.js"></script>
+</head>
+<body>
+<div id="wrapper">
+<nav class="navbar-static-side"><script src="js/menu.js" data-page="algorithms"></script></nav>
+    <input type="hidden" id="setcolumn">
+<div id="page-wrapper" class="gray-bg">
+    <div id="spinner" style="display:none" class ="dim">
+        <div   class="sk-spinner sk-spinner-cube-grid">
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+        </div>
+    </div>
+<div class="row wrapper border-bottom white-bg page-heading">
+    <div class="col-xl-12">
+        <h2><span class="text-navy">Algorithms</span></h2><div id="version_noti"></div>
+    </div>
+</div>
+<div class="wrapper wrapper-content animated fadeInRight">
+    <div class="row">
+        <div class="col-xl-6">
+            <div class="ibox float-e-margins">
+                <div class="ibox-title">
+                    <h5 id="datainputname">Sensitive dataset</h5>
+                </div>
+                <div class="ibox-content text-center p-md">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered table-hover dataset" id="dataset"  >
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="ibox float-e-margins">
+                <div class="ibox-title">
+                    <h5>Hierarchy</h5>
+                </div>
+                <div class="ibox-content text-center p-md">
+                    <form class="form-horizontal m-t-md" >
+                        <div class="form-group">
+                            <label class="col-md-2 col-md-2 control-label">Hierarchy name:</label>
+                              <div class="col-md-10"  >
+                              <select class="form-control" id="hierarchylist" >
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="hiergraph"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xl-6" id="algovalid">
+            <div class="ibox float-e-margins">
+                <div class="ibox-title">
+                    <h5>Bind Hierarchies with Attributes</h5>
+                    <br />
+                    <h6><strong>Choose the generalization hierarchy of each attribute. One hierarchy can be used for several attributes. Every quasi-identifier needs a hierarchy.</strong></h6>
+                </div>
+                <div class="ibox-content text-center p-md pre-scrollable">
+                    <form class="form-horizontal" id="relations" >
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6" >
+            <div class="ibox float-e-margins">
+                <div class="ibox-title">
+                    <h5>Algorithm Parameters</h5>
+                </div>
+                <div class="ibox-content ">
+                    <p id="algorithm_title" style="font-size:16px; font-weight:600;"></p>
+                    <input type="hidden" class="algorithm" id="algoselection">
+                    <div class="row mb-3">
+                        <label for="kvalue" class="col-sm-2 col-form-label">k:</label>
+                        <div class="col-sm-4">
+                            <input id="kvalue" class="kchoice form-control" type="number" min="0" max="1000000000" value="0" name="demo1" aria-describedby="khelp">
+                        </div>
+                        <div id="khelp" class="col-12 form-text"></div>
+                    </div>
+                    <div class="row mb-3" id="mlabel">
+                        <label for="mvalue" class="col-sm-2 col-form-label">m:</label>
+                        <div class="col-sm-4">
+                            <input id="mvalue" class="mchoice form-control" type="number" min="0" max="100" value="0" name="demo2" aria-describedby="mhelp">
+                        </div>
+                        <div id="mhelp" class="col-12 form-text">The most values of a record that someone may know.</div>
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-w-m btn-primary" onclick="algorithmExecution()">Execute</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer" >
+        <div id="copyrights">
+        </div>
+    </div>
+    </div>
+</div>
+</div>
+</div>
+
+    <script src="js/bootstrap-5.3.9.min.js"></script>
+
+    <script src="js/amnesia-ui.js"></script>
+
+    <script src="js/plugins/dataTables/dataTables-3.1.6.min.js"></script>
+
+    <script src="js/mine/uploadfile.js"></script>
+
+    <script>
+        loadhtml();
+        getHighlightSteps();
+        deleteSuppress();
+        getdataset();
+        getHierarchies();
+        getrelations();
+        getProperAlgorithm();
+        getSetValuedColumn();
+    </script>
+</body>
+</html>

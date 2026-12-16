@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amnesia | Solution Graph</title>
+    <link href="css/bootstrap-5.3.9.min.css" rel="stylesheet">
+    <link href="font-awesome/css/font-awesome.css" rel="stylesheet">
+    <link href="css/amnesia.css" rel="stylesheet">
+    <link rel="shortcut icon" href="img/smallLogo.png">
+    <link href="css/plugins/vis/vis-network.min.css" rel="stylesheet" type="text/css">
+      <style type="text/css">
+
+        #solgraph {
+          width: 100%;
+          height: 600px;
+          border: 1px solid lightgray;
+          min-height: 53em;
+        }
+
+        p {
+          max-width:600px;
+        }
+
+        #noGraph {
+          max-width: none;
+        }
+  </style>
+
+    <script src="js/amnesia.js"></script>
+</head>
+<body class="">
+    <div id="wrapper">
+    <nav class="navbar-static-side"><script src="js/menu.js" data-page="sol_graph"></script></nav>
+        <div id="page-wrapper" class="gray-bg">
+        <div id="spinner" style="display:none" class ="dim">
+            <div   class="sk-spinner sk-spinner-cube-grid">
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+                <div class="sk-cube"></div>
+            </div>
+        </div>
+            <div class="row wrapper border-bottom white-bg page-heading">
+                <div class="col-md-12">
+                    <h2><span class="text-navy">Amnesia Anonymization Tool</span></h2><div id="version_noti"></div>
+                    <h4>Each node is a solution: blue ones are safe, red ones are not. Point at a node to see the generalization level of each attribute. Click a node to preview its solution and its statistics; an unsafe solution can be made safe by suppressing records. Double-click a node to apply its solution and anonymize the dataset.</h4>
+                </div>
+            </div>
+            <div class="wrapper wrapper-content">
+                <div class="row" >
+                    <div class="col-xl-12">
+                        <div class="ibox float-e-margins">
+                            <div class="ibox-title" style="display: flex; justify-content: center;">
+                                <h5 id="datainputname">Anonymization solutions graph</h5>
+                            </div>
+                            <div class="ibox-content" >
+                                    <p id="noGraph" class="alert alert-warning" role="status" hidden></p>
+                                    <div id="solgraph"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer">
+                <div id="copyrights">
+                </div>
+            </div>
+        </div>
+         <div class="modal inmodal fade" id="popupsampledataset" tabindex="-1" role="dialog"  aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title">Anonymized Dataset</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-bordered table-hover dataset" id="anondataset">
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+         <div class="modal inmodal fade" id="popup" tabindex="-1" role="dialog"  aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <h4 class="modal-title">Metrics and Anonymization Options</h4>
+                    </div>
+                    <div class="modal-body">
+                        <p><a href="#popupsampledataset" data-bs-toggle="modal" onclick="getAnonDataset();" >Preview of the anonymized dataset</a></p>
+                        <p><a href="#popupstatistics" data-bs-toggle="modal" onclick="getStatistics();" >Show Statistics of the dataset with this solution</a></p>
+                        <p><a href="#" data-bs-dismiss="modal" onclick="getInfoLoss();" >Show Information Loss of this solution</a></p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-white" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal inmodal fade" id="infoMetrics" tabindex="-1" role="dialog"  aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <h4 class="modal-title">Information Loss Metrics</h4>
+                    </div>
+                    <div class="modal-body">
+                       <ul class="nav nav-pills nav-justified">
+                        <li class="nav-item"><a class="nav-link active" data-bs-toggle="pill" href="#ncp">NCP</a></li>
+                        <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#total">Total</a></li>
+                      </ul>
+                        <div class="tab-content" style="text-align: center; margin-top: 4%;">
+                            <div id="ncp" class="tab-pane fade show active">
+                                <h3 style="margin-top:2%;">NCP (Normalized Certainty Penalty)</h3>
+                                <p style="max-width: unset;">NCP shows how much a generalized value <i>v</i> hides. For a hierarchy of values: the leaves under <i>v</i>, divided by all the leaves. For a range: the width of <i>v</i>, divided by the width of the whole domain. 0: the value is unchanged; 1: it is fully hidden. The figure is the average of all values.</p>
+                                <div id="loader">
+                                    <canvas id="circularLoader" width="200" height="200"></canvas>
+                                </div>
+                            </div>
+                            <div id="total" class="tab-pane fade">
+                                <h3 style="margin-top:2%;">Total-IL</h3>
+                                <p style="max-width: unset;"><i>Total</i> uses the level of each generalized value: its height in the hierarchy, divided by the height of the hierarchy minus 1.</p>
+                                <div id="loader-total">
+                                    <canvas id="circularLoaderTotal" width="200" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-white" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal inmodal fade" id="popupstatistics" tabindex="-1" role="dialog"  aria-hidden="true" >
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="btn-close" onclick="deleteSuppress()" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <h4 class="modal-title">Anonymization statistics and options</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="ibox-content text-center p-md">
+                            <form class="form-horizontal" id="attributestatistics" >
+                            </form>
+                        </div>
+                        <p id="percentagesolution"></p>
+                        <p id="percentangeSuppress"></p>
+                        <div class="pie-area" >
+                            <div class="pie-chart" id="solutionstatistics"></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-white" onclick="deleteSuppress()" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" onclick="suppressValues('false')" id="suppressbutton">Suppress</button>
+                        <button type="button" class="btn btn-primary" onclick="window.location = 'myresults.html'" id="applysource">Apply</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+    <script src="js/bootstrap-5.3.9.min.js"></script>
+
+    <script src="js/amnesia-ui.js"></script>
+
+    <script type="text/javascript" src="js/plugins/vis/vis-network.min.js"></script>
+
+     <script src="js/mine/uploadfile.js"></script>
+
+    <script src="js/plugins/dataTables/dataTables-3.1.6.min.js"></script>
+
+    <script src="js/plugins/chartJs/chart.umd.min.js"></script>
+
+    <script>
+        loadhtml();
+        getHighlightSteps();
+        getsolutiongraph();
+    </script>
+</body>
+</html>

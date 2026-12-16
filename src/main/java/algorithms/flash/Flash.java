@@ -1,0 +1,330 @@
+/* 
+ * Copyright (C) 2015 "IMIS-Athena R.C.",
+ * Institute for the Management of Information Systems, part of the "Athena" 
+ * Research and Innovation Centre in Information, Communication and Knowledge Technologies.
+ * [http://www.imis.athena-innovation.gr/]
+ * 
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package algorithms.flash;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import algorithms.Algorithm;
+import data.Data;
+import graph.Edge;
+import graph.Graph;
+import graph.Node;
+import hierarchy.Hierarchy;
+import java.text.ParseException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+/**
+ *
+ * @author serafeim
+ */
+
+public class Flash implements Algorithm{
+    Data dataset = null;
+    Map<Integer, Hierarchy> hierarchies = null;
+    Integer k = null;
+    GridBuilder builder = null;
+    Grid lattice = null;
+    int hierarchiesNum = -1;
+    HistoryBuffers buffers = new HistoryBuffers(10);   
+    Set<GridNode> resultset = new HashSet<>();
+    
+    @Override
+    public void setDataset(Data dataset) {
+        this.dataset = dataset;
+    }
+    
+    @Override
+    public void setHierarchies(Map<Integer, Hierarchy> hierarchies) {
+        this.hierarchies = hierarchies;
+    }
+    
+    @Override
+    public void setArguments(Map<String, Integer> arguments) {
+        this.k = arguments.get("k");
+    }
+    
+    @Override
+    public void anonymize() {
+        //determine min-max levels of quasi-ids
+        hierarchiesNum = this.hierarchies.keySet().size();
+        int qidColumns[] = new int[hierarchiesNum];
+        int minLevels[] = new int[hierarchiesNum];
+        int maxLevels[] = new int[hierarchiesNum];
+        int distinctValues[][] = new int[hierarchiesNum][];
+        int count = 0;
+        
+        for(Integer column : this.hierarchies.keySet()){
+            Hierarchy h = this.hierarchies.get(column);
+            
+            //store QI columns and min-max levels
+            qidColumns[count] = column;
+            minLevels[count] = 0;
+            maxLevels[count] = getHierarchyHeight(h)-1;
+            
+            //compute distinct values in hierarchy
+            distinctValues[count] = new int[getHierarchyHeight(h)];
+            findHierarchyDistinctValues(h, distinctValues[count]);
+            count++;
+        }
+                
+        //build lattice
+        builder = new GridBuilder(qidColumns, minLevels, maxLevels);
+        lattice = builder.construct();
+        Heap heap = new Heap(maxLevels, distinctValues);
+        Sorting sorter = new Sorting(maxLevels, distinctValues);
+        
+        //outer loop of Flash algorithm
+        for(int level = 0; level <= lattice.getHeight()-1; level++){
+//            amnesia.config.DebugOutput.println("Level "+level);
+            for(GridNode node : sorter.sort(lattice.getLayers()[level])){
+//                amnesia.config.DebugOutput.println("node id "+node.id+" node transf "+Arrays.toString(node.getTransformation())+" is tagged "+node.isTagged());
+                if(!node.isTagged()){
+                    GridNode[] path = detectPath(node, maxLevels, distinctValues);
+                    try {
+                        examinePath(path, heap);
+                    } catch (ParseException ex) {
+                        amnesia.config.DebugOutput.exception(ex);
+                    }
+                    while(!heap.isEmpty()){
+                        node = heap.extractMin();
+                        for(GridNode successor : sorter.sort(node.getTopNodes())){
+                            if(!successor.isTagged()){
+                                path = detectPath(successor, maxLevels,distinctValues);
+                                try {
+                                    examinePath(path, heap);
+                                } catch (ParseException ex) {
+                                    amnesia.config.DebugOutput.exception(ex);
+                                }
+                            }
+                        }
+                    }
+               }
+            }
+        }
+//        amnesia.config.DebugOutput.println("Results : " + this.resultset);
+    }
+    
+    public void examinePath(GridNode[] path, Heap heap) throws ParseException{
+        int low = 0;
+        int high = path.length-1;
+        
+        while(low <= high){
+            int mid = (low + high) / 2;
+            if((low + high) % 2 > 0)
+                mid++;
+            
+            GridNode midNode = path[mid];
+            if(examineAndIdentify(midNode)){
+                high = mid - 1;
+            }
+            else{
+                heap.add(midNode);
+                low = mid + 1;
+            }
+        }
+    }
+    
+    public GridNode[] detectPath(GridNode node, int[] maxLevels, int[][] distinctValues){
+        List<GridNode> path = new ArrayList<>();
+        Sorting sorter = new Sorting(maxLevels, distinctValues);
+        
+         while(true){
+             GridNode headNode = head(path);
+             if(headNode != null && headNode == node)
+                 break;
+
+            path.add(node);
+
+            for(GridNode upNode : sorter.sort(node.getTopNodes())){
+                if(!upNode.isTagged()){
+                    node = upNode;
+                    break;
+                }
+            }
+        }
+        
+        return path.toArray(new GridNode[path.size()]);
+    }
+    
+    private GridNode head(List<GridNode> path){
+        if(path.size() > 0)
+            return path.get(path.size()-1);
+        return null;
+    }
+    
+    public boolean examineAndIdentify(GridNode node) throws ParseException{
+        Buffer curBuffer = null;
+        GridNode bestNode = this.buffers.findClosestNode(node);
+        
+        if (bestNode != null){
+            Buffer bestNodeBuffer = this.buffers.get(bestNode);           
+            curBuffer = new Buffer(this.dataset, this.hierarchies);
+            curBuffer.compute(node, bestNode, bestNodeBuffer, this.lattice.getQidColumns());
+            
+        }
+        else{
+            //compute frequency set from dataset
+            curBuffer = new Buffer(this.dataset, this.hierarchies);
+            curBuffer.compute(node, this.lattice.getQidColumns());
+            
+        }
+        
+        //check if node is k-anonymous
+        if(curBuffer.isKAnonymous(this.k)){
+            lattice.setTagUpwards(node, this.resultset);
+            return true;
+        }
+        else{
+            this.buffers.put(node, curBuffer);            
+            lattice.setTagDownwards(node);
+            return false;
+        }
+    }
+        
+    private int getHierarchyHeight(Hierarchy h){   
+        if(h.getHierarchyType().equals("range")){
+            return h.getHeight() + 1;   //as range's leaf level is not present in the hierarchy
+        }
+        
+        return h.getHeight();
+    }
+    
+    private void findHierarchyDistinctValues(Hierarchy h, int[] distinctValues){
+        
+        if(h.getHierarchyType().equals("distinct")){
+            for(int level=0; level < distinctValues.length; level++){
+                distinctValues[level] = h.getLevelSize(level);
+            }
+        }
+        else{
+            for(int level=1; level < distinctValues.length; level++){
+                distinctValues[level] = h.getLevelSize(level-1);
+            }
+            
+            //for the leaf nodes set the count of the rows
+            distinctValues[0] = this.dataset.getDataLenght();
+        }
+    }
+    
+    public Graph getLattice(){
+        
+        GridNode[][] nodesArray = this.lattice.getLayers();
+        int k = 0;
+        String[] attrNames = new String[hierarchies.size()];
+        for (Map.Entry<Integer, Hierarchy> entry : hierarchies.entrySet()) {
+//            amnesia.config.DebugOutput.println(entry.getKey()+" : "+dataset.getColumnByPosition(entry.getKey()));
+            attrNames[k] = dataset.getColumnByPosition(entry.getKey());
+            k++;
+        }
+
+        Graph graph = new Graph();
+        int edgeNum = 0;
+        for(int i=0; i<nodesArray.length; i++){
+            Arrays.sort(nodesArray[i], new Comparator<GridNode>() {
+                @Override
+                public int compare(GridNode node1, GridNode node2) {
+                    int[] transformation1 = node1.getTransformation();
+                    int[] transformation2 = node2.getTransformation();
+                    
+                    for(int i=0; i<transformation1.length; i++){
+                        if(transformation1[i] < transformation2[i]){
+                            return 1;
+                        }
+                        else if(transformation1[i] > transformation2[i]){
+                            return -1;
+                        }
+                    }
+                    return 0;
+                }
+            });
+            
+            for(int j=0; j<nodesArray[i].length; j++){
+                
+                GridNode curNode = nodesArray[i][j];
+                int []levels = nodesArray[i][j].getTransformation(); // not from the label: a level can have two digits
+                ArrayList<String> arrLevel = new ArrayList<String>();
+                
+                for ( k = 0; k < levels.length ; k ++){
+                    arrLevel.add(String.valueOf(levels[k]));
+                }
+
+                if (isAnonymousResult(nodesArray[i][j])){
+                    if (nodesArray[i][j].toString().contains(",")){
+                        String str = null;
+                        for ( k = 0 ; k < attrNames.length; k ++ ){
+                            if ( k == 0){
+                                str = "\""+attrNames[k] +"\" generalized to level " + arrLevel.get(k)+"\n";
+                            }
+                            else{
+                                str = str + ", \""+attrNames[k] +"\" generalized to level " + arrLevel.get(k)+"\n";
+                            }
+                            
+                        }
+                        graph.setNode(new Node(nodesArray[i][j].toString(),nodesArray[i][j].toString(),i,"lightblue",str));
+                    }
+                    else{
+                        graph.setNode(new Node(nodesArray[i][j].toString(),nodesArray[i][j].toString(),i,"lightblue","Quasi Identifier : \""+attrNames[0] +"\" generalized to level " + arrLevel.get(0)));
+                    }
+                }
+                else{
+                    if (nodesArray[i][j].toString().contains(",")){
+                        String str = null;
+                        for ( k = 0 ; k < attrNames.length; k ++ ){
+                            if ( k == 0){
+                                str = "\""+attrNames[k] +"\" generalized to level " + arrLevel.get(k)+"\n";
+                            }
+                            else{
+                                str = str + ", \""+attrNames[k] +"\" generalized to level " + arrLevel.get(k)+"\n";
+                            }
+                            
+                        }
+                       graph.setNode(new Node(nodesArray[i][j].toString(),nodesArray[i][j].toString(),i,"red",str));
+                    }
+                    else{
+                        graph.setNode(new Node(nodesArray[i][j].toString(),nodesArray[i][j].toString(),i,"red","Quasi Identifier : \""+attrNames[0] +"\" generalized to level " + arrLevel.get(0)));
+                    }
+                }
+                
+                GridNode[] successors = curNode.getTopNodes();
+                for(GridNode suc : successors){
+                    graph.setEdge(new Edge(curNode.toString(), suc.toString()));
+                    edgeNum++;
+                }
+            }
+        }
+        return graph;
+    }
+
+    @Override
+    public Set<GridNode> getResultSet() {
+        return this.resultset;
+    }
+
+    @Override
+    public boolean isAnonymousResult(GridNode node) {
+        return this.resultset.contains(node);
+    }
+
+}

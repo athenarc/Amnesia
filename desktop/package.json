@@ -1,0 +1,29 @@
+{
+  "name": "amnesia-desktop",
+  "productName": "Amnesia",
+  "version": "2.1.2",
+  "description": "Amnesia data anonymization tool (desktop application)",
+  "author": {
+    "name": "IMSI, Athena Research Center",
+    "email": "amnesia@athenarc.gr"
+  },
+  "homepage": "https://amnesia.openaire.eu/",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "prepare-resources": "node scripts/prepare-resources.mjs",
+    "dist:win": "node scripts/prepare-resources.mjs --build && electron-builder --win --x64",
+    "dist:win:signed": "node scripts/prepare-resources.mjs --build && electron-builder --win --x64 -c.forceCodeSigning=true",
+    "dist:linux": "node scripts/prepare-resources.mjs --build && electron-builder --linux --x64",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "allowScripts": {
+    "electron@45.5.0": true,
+    "electron-winstaller": false
+  }
+}

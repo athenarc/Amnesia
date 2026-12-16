@@ -1,0 +1,5 @@
+/target/
+/nbproject/
+# Maven cache used by CI
+/.m2/
+CLAUDE.md
