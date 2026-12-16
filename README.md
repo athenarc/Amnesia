@@ -11,7 +11,7 @@ masked or anonymized data there.
 - Web site and user guide: https://amnesia.openaire.eu/
 - Downloads: the installers are attached to each version on the [Releases](../../releases) page.
 - What changed in each version: [CHANGELOG.md](CHANGELOG.md).
-- Contact: amnesia@athenarc.gr
+- Contact: amnesia-helpdesk@athenarc.gr
 
 Amnesia is developed by the Information Management Systems Institute (IMSI) of the Athena Research Center.
 
